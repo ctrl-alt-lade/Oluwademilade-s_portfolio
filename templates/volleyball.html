@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% from "_post_grid.html" import post_grid %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="work-section" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Volleyball</p>
+      <h1>Volleyball</h1>
+      <p>On the court, off the desk.</p>
+    </div>
+
+    {{ post_grid(posts, "Nothing posted here yet.") }}
+  </section>
+{% endblock %}

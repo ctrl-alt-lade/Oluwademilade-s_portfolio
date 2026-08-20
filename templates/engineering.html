@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="work-section" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Engineering</p>
+      <h1>Engineering</h1>
+      <p>Mechatronics coursework, projects, and the occasional hardware experiment — written up like lab reports.</p>
+    </div>
+
+    {% if posts %}
+      <div class="projects-grid">
+        {% for post in posts %}
+          <a class="card project-card" href="/engineering/{{ post.id }}">
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.description }}</p>
+            {% if post.images %}
+              <img class="post-image" src="{{ post.images[0].image_url }}" alt="{{ post.title }}" loading="lazy">
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="teaser">New engineering write-ups coming soon.</p>
+    {% endif %}
+  </section>
+{% endblock %}

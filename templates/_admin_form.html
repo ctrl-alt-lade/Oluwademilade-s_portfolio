@@ -1,0 +1,82 @@
+{% macro admin_form(action_url, post=None) %}
+  {# When `post` is passed in (edit mode), every field pre-fills with its
+     current value. When post is None (create mode), everything starts
+     blank. This is what lets one macro serve both pages without
+     duplicating the form markup. #}
+  <form class="admin-form" action="{{ action_url }}" method="post">
+    <label>
+      Category
+      <select name="category" required>
+        {% for value, label in [("videography", "Videography"), ("engineering", "Engineering"), ("volleyball", "Volleyball"), ("digital_art", "Digital Art")] %}
+          <option value="{{ value }}" {% if post and post.category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Title
+      <input type="text" name="title" maxlength="100" required value="{{ post.title if post else '' }}">
+    </label>
+
+    <label>
+      Description
+      <textarea name="description" maxlength="1000" rows="4" required>{{ post.description if post else '' }}</textarea>
+    </label>
+
+    <label>
+      YouTube ID <span class="field-hint">(videography only — the part after watch?v= in a YouTube URL)</span>
+      <input type="text" name="youtube_id" maxlength="100" value="{{ post.youtube_id if post and post.youtube_id else '' }}">
+    </label>
+
+    <label>
+      Image URL <span class="field-hint">(digital art only — link to an uploaded image)</span>
+      <input type="url" name="image_url" maxlength="500" value="{{ post.image_url if post and post.image_url else '' }}">
+    </label>
+
+    <fieldset class="admin-report-fields">
+      <legend>Engineering breakdown <span class="field-hint">(optional — leave blank for non-engineering posts)</span></legend>
+
+      <label>
+        Objective
+        <textarea name="objective" maxlength="1000" rows="2">{{ post.objective if post and post.objective else '' }}</textarea>
+      </label>
+
+      <label>
+        Constraints
+        <textarea name="constraints" maxlength="1000" rows="2">{{ post.constraints if post and post.constraints else '' }}</textarea>
+      </label>
+
+      <label>
+        Approach
+        <textarea name="approach" maxlength="2000" rows="3">{{ post.approach if post and post.approach else '' }}</textarea>
+      </label>
+
+      <label>
+        Outcome
+        <textarea name="outcome" maxlength="1000" rows="2">{{ post.outcome if post and post.outcome else '' }}</textarea>
+      </label>
+    </fieldset>
+
+    <fieldset class="admin-report-fields">
+      <legend>Gallery images <span class="field-hint">(up to 3 — schematics, renders, build photos)</span></legend>
+
+      {% for i in [1, 2, 3] %}
+        {# post.images is ordered by sort_order, so images[0] is slot 1, etc.
+           This block safely handles fewer than 3 existing images. #}
+        {% set existing = post.images[i - 1] if post and post.images|length >= i else None %}
+        <div class="admin-image-slot">
+          <label>
+            Image {{ i }} URL
+            <input type="url" name="image_url_{{ i }}" maxlength="500" value="{{ existing.image_url if existing else '' }}">
+          </label>
+          <label>
+            Caption
+            <input type="text" name="caption_{{ i }}" maxlength="200" value="{{ existing.caption if existing and existing.caption else '' }}">
+          </label>
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit" class="button button-primary">{{ "Save changes" if post else "Publish" }}</button>
+  </form>
+{% endmacro %}

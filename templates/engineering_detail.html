@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="report-page" data-reveal>
+    <p class="section-label"><a href="/engineering">&larr; Engineering</a></p>
+    <h1>{{ post.title }}</h1>
+    <p class="report-intro">{{ post.description }}</p>
+
+    {% if post.images %}
+      <div class="image-gallery">
+        {% for image in post.images %}
+          <figure>
+            <img src="{{ image.image_url }}" alt="{{ image.caption if image.caption else post.title }}" loading="lazy">
+            {% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}
+          </figure>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if post.objective or post.constraints or post.approach or post.outcome %}
+      <div class="report-body">
+        {% if post.objective %}
+          <div class="report-section">
+            <p class="report-label">Objective</p>
+            <p>{{ post.objective }}</p>
+          </div>
+        {% endif %}
+
+        {% if post.constraints %}
+          <div class="report-section">
+            <p class="report-label">Constraints</p>
+            <p>{{ post.constraints }}</p>
+          </div>
+        {% endif %}
+
+        {% if post.approach %}
+          <div class="report-section">
+            <p class="report-label">Approach</p>
+            <p>{{ post.approach }}</p>
+          </div>
+        {% endif %}
+
+        {% if post.outcome %}
+          <div class="report-section">
+            <p class="report-label">Outcome</p>
+            <p>{{ post.outcome }}</p>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

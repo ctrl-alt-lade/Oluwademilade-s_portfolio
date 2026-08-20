@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% from "_admin_form.html" import admin_form %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="admin-page" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Admin</p>
+      <h1>Add a post</h1>
+      <p>Not linked in the nav — bookmark this page.</p>
+    </div>
+
+    {{ admin_form("/admin/posts") }}
+  </section>
+
+  <section class="admin-page" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Manage</p>
+      <h2>Existing posts</h2>
+    </div>
+
+    {% if posts %}
+      <ul class="admin-post-list">
+        {% for post in posts %}
+          <li class="admin-post-row">
+            <div>
+              <span class="service-tag">{{ post.category }}</span>
+              <strong>{{ post.title }}</strong>
+            </div>
+            <div class="admin-post-actions">
+              <a class="button button-secondary" href="/admin/posts/{{ post.id }}/edit">Edit</a>
+              <form action="/admin/posts/{{ post.id }}/delete" method="post">
+                <button type="submit" class="button button-secondary">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="teaser">No posts yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

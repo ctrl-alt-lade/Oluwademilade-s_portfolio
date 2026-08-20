@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="signal">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DML{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:wght@700;700i&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/styles.css?v=4">
+  </head>
+  <body>
+    <header class="page-shell">
+      <nav class="nav-bar" aria-label="Primary navigation">
+        <a class="site-title" href="{{ request.url_for('home') }}">DML</a>
+        <div class="nav-links">
+          <a href="{{ request.url_for('home') }}" class="{% if request.url.path == request.url_for('home').path %}active{% endif %}">Home</a>
+          <a href="{{ request.url_for('work') }}" class="{% if request.url.path == request.url_for('work').path %}active{% endif %}">Videography</a>
+          <a href="{{ request.url_for('engineering') }}" class="{% if request.url.path == request.url_for('engineering').path %}active{% endif %}">Engineering</a>
+          <a href="{{ request.url_for('volleyball') }}" class="{% if request.url.path == request.url_for('volleyball').path %}active{% endif %}">Volleyball</a>
+          <a href="{{ request.url_for('digital_art') }}" class="{% if request.url.path == request.url_for('digital_art').path %}active{% endif %}">Digital Art</a>
+          <a href="{{ request.url_for('about') }}" class="{% if request.url.path == request.url_for('about').path %}active{% endif %}">About</a>
+          <a href="{{ request.url_for('contact_page') }}" class="{% if request.url.path == request.url_for('contact_page').path %}active{% endif %}">Contact</a>
+        </div>
+        <div class="swatch-picker" aria-label="Theme picker">
+          <button type="button" class="swatch" data-theme="signal" aria-label="Signal theme"></button>
+          <button type="button" class="swatch" data-theme="aurora" aria-label="Hacker theme"></button>
+          <button type="button" class="swatch" data-theme="paper" aria-label="Paper theme"></button>
+          <button type="button" class="swatch" data-theme="sunset" aria-label="Obsidian theme"></button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="page-shell footer">
+      <div class="circuit-divider" aria-hidden="true">
+        <svg viewBox="0 0 120 24" role="img">
+          <path d="M6 12h20" stroke="currentColor" stroke-width="1.2" fill="none"></path>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="32" cy="12" r="3"></circle>
+          <path d="M32 12h20" stroke="currentColor" stroke-width="1.2" fill="none"></path>
+          <circle cx="58" cy="12" r="3"></circle>
+          <path d="M58 12h20" stroke="currentColor" stroke-width="1.2" fill="none"></path>
+          <circle cx="84" cy="12" r="3"></circle>
+          <path d="M84 12h20" stroke="currentColor" stroke-width="1.2" fill="none"></path>
+          <circle cx="110" cy="12" r="3"></circle>
+        </svg>
+      </div>
+
+      <div class="social-links">
+        {% from "_social_icons.html" import social_icon %}
+        {% for social in socials %}
+          <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="{{ social.platform }}">
+            {{ social_icon(social.platform) }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <p class="copyright">© <span id="year"></span> DML</p>
+    </footer>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

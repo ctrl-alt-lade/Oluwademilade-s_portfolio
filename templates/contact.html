@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="contact-page" data-reveal>
+    <div class="contact-copy">
+      <p class="section-label">Contact</p>
+      <h1>Let’s make something real.</h1>
+      <p>
+        Whether you need a polished edit, a concept-driven promo, or a visual story with substance,
+        I’m always open to conversations about new ideas and collaborations.
+      </p>
+
+      <div class="contact-actions">
+        <a class="button button-primary" href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+        <a class="button button-secondary" href="{{ contact.whatsapp_url }}" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="contact-socials">
+      <h2>Find me elsewhere</h2>
+      <ul>
+        {% from "_social_icons.html" import social_icon %}
+        {% for social in socials %}
+          <li>
+            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-link social-link-labeled">
+              {{ social_icon(social.platform) }}
+              <span>{{ social.platform }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% macro post_grid(posts, empty_message) %}
+  {% if posts %}
+    <div class="projects-grid">
+      {% for post in posts %}
+        <article class="card project-card">
+          <h3>{{ post.title }}</h3>
+          <p>{{ post.description }}</p>
+
+          {% if post.image_url %}
+            <img class="post-image" src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy">
+          {% elif post.youtube_id %}
+            <a class="video-frame"
+               href="https://www.youtube.com/watch?v={{ post.youtube_id }}"
+               target="_blank" rel="noopener">
+              <img src="https://img.youtube.com/vi/{{ post.youtube_id }}/hqdefault.jpg"
+                   alt="{{ post.title }} thumbnail" loading="lazy">
+              <span class="play-overlay"><span class="play-icon"></span></span>
+            </a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="teaser">{{ empty_message }}</p>
+  {% endif %}
+{% endmacro %}

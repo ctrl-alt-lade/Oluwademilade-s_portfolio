@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% from "_post_grid.html" import post_grid %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="work-section" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Digital Art</p>
+      <h1>Digital Art</h1>
+      <p>Process work, timelapses, and visual experiments.</p>
+    </div>
+
+    {{ post_grid(posts, "New pieces coming soon.") }}
+  </section>
+{% endblock %}

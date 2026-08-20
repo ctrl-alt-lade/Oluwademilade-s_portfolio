@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="error-page neutral" data-reveal>
+    <h1>{{ status_code }}</h1>
+    <p>{{ message }}</p>
+    <a class="button button-primary" href="{{ request.url_for('home') }}">Back to home</a>
+  </section>
+{% endblock %}

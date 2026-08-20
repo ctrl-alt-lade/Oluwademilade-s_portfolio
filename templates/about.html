@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="about-intro" data-reveal>
+    <div class="about-copy">
+      <p class="section-label">About</p>
+      <h1>The Engineer Who Tells Stories</h1>
+      <p>
+        I’m a mechatronics engineering student in Ibadan, Nigeria, who is also a videographer and digital artist.
+        The engineering mindset shapes the way I approach storytelling: structured thinking, patient iteration,
+        and a love for turning ideas into something people can feel.
+      </p>
+      <a class="button button-secondary" href="/static/dml-cv.pdf" download>Download CV</a>
+      <div class="avatar-placeholder" aria-label="Avatar placeholder" title="Photo coming soon">
+        <!-- Replace this later with a real photo -->
+        <span>OF</span>
+      </div>
+    </div>
+
+    <div class="brand-video-placeholder" data-reveal>
+      <!-- brand intro video embed goes here -->
+      <p>Brand intro video embed goes here.</p>
+    </div>
+  </section>
+
+  <section class="identity-pillars" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Identity</p>
+      <h2>Identity pillars</h2>
+      <p>Four lenses that shape how the work is made and why it matters.</p>
+    </div>
+
+    <div class="services-grid">
+      <article class="card identity-card">
+        <div class="identity-card-front">
+          <h3>The Craft</h3>
+          <p>Behind-the-scenes editing, client work, and the quiet discipline of making things feel right.</p>
+        </div>
+        <div class="identity-card-back">
+          <p>Editing, pacing, sound, and visual rhythm all come together in the final cut.</p>
+        </div>
+      </article>
+
+      <article class="card identity-card">
+        <div class="identity-card-front">
+          <h3>The Engineer's Journey</h3>
+          <p>Day-in-life reflections, lab projects, and how engineering improves creativity.</p>
+        </div>
+        <div class="identity-card-back">
+          <p>Precision and experimentation help shape a more thoughtful creative process.</p>
+        </div>
+      </article>
+
+      <article class="card identity-card">
+        <div class="identity-card-front">
+          <h3>Digital Art Showcase</h3>
+          <p>Timelapses, process work, and visual experiments that reveal the making.</p>
+        </div>
+        <div class="identity-card-back">
+          <p>Every frame carries process, mood, and the energy of exploration.</p>
+        </div>
+      </article>
+
+      <article class="card identity-card">
+        <div class="identity-card-front">
+          <h3>The Athlete</h3>
+          <p>Volleyball, movement, and cross-pillar storytelling built from discipline and presence.</p>
+        </div>
+        <div class="identity-card-back">
+          <p>Sport brings rhythm, timing, and a deeper sense of motion to the work.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+{% endblock %}

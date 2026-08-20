@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% from "_admin_form.html" import admin_form %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="admin-page" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Admin</p>
+      <h1>Edit post</h1>
+      <p><a href="/admin">&larr; Back to admin</a></p>
+    </div>
+
+    {{ admin_form("/admin/posts/" ~ post.id ~ "/edit", post) }}
+  </section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}DML{% endblock %}
+
+{% block content %}
+  <section class="error-page" data-reveal>
+    <h1>Signal lost</h1>
+    <p>{{ message }}</p>
+
+    <div class="error-illustration" aria-hidden="true">
+      <svg viewBox="0 0 220 120" role="img">
+        <circle cx="40" cy="40" r="8" fill="var(--accent)"></circle>
+        <circle cx="180" cy="40" r="8" fill="var(--accent)"></circle>
+        <circle cx="110" cy="90" r="8" fill="var(--accent)"></circle>
+        <path d="M40 40h60" stroke="var(--accent)" stroke-width="3" fill="none"></path>
+        <path d="M180 40h-40" stroke="var(--accent)" stroke-width="3" fill="none"></path>
+        <path d="M110 90V50" stroke="var(--accent)" stroke-width="3" fill="none"></path>
+        <path d="M92 50l18-10" stroke="var(--accent)" stroke-width="3" fill="none"></path>
+        <path d="M128 50l-18-10" stroke="var(--accent)" stroke-width="3" fill="none"></path>
+      </svg>
+    </div>
+
+    <a class="button button-primary" href="{{ request.url_for('home') }}">Back to home</a>
+  </section>
+{% endblock %}
