@@ -67,44 +67,136 @@
     <div class="section-heading">
       <p class="section-label">Videography</p>
       <h2>Featured Pieces</h2>
-      <p>Cinematic edits, promos, and visual direction. Scroll to preview.</p>
+      <p>Cinematic edits, promos, and visual direction. Scroll the film strip to preview.</p>
     </div>
 
-    <div class="video-rows-stack">
-      {% for project in projects %}
-        <article class="video-row-item" data-reveal>
-          <div class="video-row-frame-wrap">
-            {% if project.youtube_id %}
-              <div class="video-frame video-embed-container" data-youtube-id="{{ project.youtube_id }}">
-                <div class="video-player-slot"></div>
-                <div class="video-thumbnail-overlay">
-                  <img src="https://img.youtube.com/vi/{{ project.youtube_id }}/hqdefault.jpg"
-                       alt="{{ project.title }} thumbnail" loading="lazy">
-                  <span class="play-overlay"><span class="play-icon"></span></span>
-                </div>
-                <button type="button" class="video-sound-toggle" aria-label="Unmute video" title="Toggle sound">
-                  <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                    <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-                  </svg>
-                  <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                  </svg>
-                  <span class="sound-label">Unmute</span>
+    <!-- ─────────── BATCH 6 FILM STRIP VIDEOGRAPHY LAYOUT ─────────── -->
+    <div class="filmstrip-layout" id="home-filmstrip">
+      <!-- Side Details Panel (Sticky on Desktop) -->
+      <aside class="filmstrip-details-column">
+        <div class="filmstrip-details-panel">
+          <div class="filmstrip-panel-header">
+            <span class="filmstrip-tag">Videography</span>
+            <span class="filmstrip-counter">
+              <span class="filmstrip-counter-current">01</span>
+              <span class="filmstrip-counter-sep">/</span>
+              <span class="filmstrip-counter-total">{{ "%02d" % projects|length }}</span>
+            </span>
+          </div>
+
+          <div class="filmstrip-details-content">
+            {% for project in projects %}
+              <div class="filmstrip-detail-item {% if loop.first %}is-active{% endif %}"
+                   data-frame-index="{{ loop.index0 }}">
+                <span class="filmstrip-detail-badge">Frame {{ "%02d" % loop.index }}</span>
+                <h3 class="filmstrip-detail-title">{{ project.title }}</h3>
+                <p class="filmstrip-detail-desc">{{ project.description }}</p>
+                {% if project.youtube_id %}
+                  <a href="https://www.youtube.com/watch?v={{ project.youtube_id }}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     class="filmstrip-detail-link">
+                    Watch on YouTube <span class="arrow">&nearr;</span>
+                  </a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Film Strip Frame Timeline Nav -->
+          <div class="filmstrip-timeline-nav" aria-label="Film strip frame navigation">
+            <span class="timeline-label">Reel Sequence</span>
+            <div class="timeline-dots">
+              {% for project in projects %}
+                <button type="button"
+                        class="timeline-dot {% if loop.first %}is-active{% endif %}"
+                        data-frame-target="{{ loop.index0 }}"
+                        aria-label="Scroll to Frame {{ loop.index }}: {{ project.title }}"
+                        title="Frame {{ loop.index }}: {{ project.title }}">
+                  <span class="dot-num">{{ "%02d" % loop.index }}</span>
                 </button>
-              </div>
-            {% else %}
-              <div class="coming-soon">
-                <p>Coming soon</p>
-              </div>
-            {% endif %}
+              {% endfor %}
+            </div>
           </div>
-          <div class="video-row-meta">
-            <span class="video-row-tag">Videography</span>
-            <h3 class="video-row-title">{{ project.title }}</h3>
-            <p class="video-row-desc">{{ project.description }}</p>
+        </div>
+      </aside>
+
+      <!-- Vertical Film Strip Reel Column -->
+      <div class="filmstrip-strip-column">
+        <div class="filmstrip-reel">
+          <!-- Top Film Leader / Header -->
+          <div class="filmstrip-header-leader">
+            <div class="film-leader-code">DML CINEMA · 35MM · ISO 400</div>
           </div>
-        </article>
-      {% endfor %}
+
+          <!-- Film Stock with Sprockets & Frames -->
+          <div class="filmstrip-stock">
+            <div class="filmstrip-sprockets filmstrip-sprockets-left" aria-hidden="true"></div>
+
+            <div class="filmstrip-frames-track">
+              {% for project in projects %}
+                <article class="filmstrip-frame-card {% if loop.first %}is-active-frame{% endif %}"
+                         data-frame-index="{{ loop.index0 }}"
+                         data-title="{{ project.title }}"
+                         data-desc="{{ project.description }}"
+                         data-youtube-id="{{ project.youtube_id or '' }}">
+                  
+                  <div class="filmstrip-frame-header">
+                    <span class="film-frame-index">FRAME {{ "%02d" % loop.index }}</span>
+                    <span class="film-edge-hash">&#9654; 24 FPS</span>
+                  </div>
+
+                  <div class="filmstrip-frame-window">
+                    {% if project.youtube_id %}
+                      <div class="video-frame video-embed-container" data-youtube-id="{{ project.youtube_id }}">
+                        <div class="video-player-slot"></div>
+                        <div class="video-thumbnail-overlay">
+                          <img src="https://img.youtube.com/vi/{{ project.youtube_id }}/hqdefault.jpg"
+                               alt="{{ project.title }} thumbnail" loading="lazy">
+                          <span class="play-overlay"><span class="play-icon"></span></span>
+                        </div>
+                        <button type="button" class="video-sound-toggle" aria-label="Unmute video" title="Toggle sound">
+                          <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                          </svg>
+                          <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                          </svg>
+                          <span class="sound-label">Unmute</span>
+                        </button>
+                      </div>
+                    {% else %}
+                      <div class="coming-soon">
+                        <p>Coming soon</p>
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <!-- Mobile-only inline details -->
+                  <div class="filmstrip-mobile-meta">
+                    <span class="filmstrip-mobile-tag">Videography · Frame {{ "%02d" % loop.index }}</span>
+                    <h3 class="filmstrip-mobile-title">{{ project.title }}</h3>
+                    <p class="filmstrip-mobile-desc">{{ project.description }}</p>
+                  </div>
+
+                  <div class="filmstrip-frame-divider" aria-hidden="true">
+                    <span class="divider-line"></span>
+                    <span class="divider-code">SAFETY FILM · {{ "%02d" % loop.index }}A</span>
+                    <span class="divider-line"></span>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+
+            <div class="filmstrip-sprockets filmstrip-sprockets-right" aria-hidden="true"></div>
+          </div>
+
+          <!-- Bottom Film Trailer / Footer -->
+          <div class="filmstrip-footer-trailer">
+            <div class="film-trailer-code">END OF ROLL · DML PRODUCTIONS</div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

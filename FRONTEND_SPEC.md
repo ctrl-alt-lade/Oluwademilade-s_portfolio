@@ -258,15 +258,7 @@ force any "achievement" framing — a corkboard just holds whatever's pinned
 to it, which fits keeping this section light rather than performance-heavy.
 
 ### Videography (Home + full page) — full-width stacked rows, not a grid
-Modeled on the reference site (confirmed via a direct look at it): each
-video is a full-width row/section, not a grid tile. Rows stack vertically —
-scroll past one, the next appears — with an autoplaying preview as the row
-comes into view (this is the same scroll-triggered autoplay mechanic from
-Batch 1, applied to a full-width layout instead of a grid cell). Title and
-any tags/labels sit alongside or below the video within that same full-width
-row. Home page shows the first 3 as full rows (not small grid cards);
-`/work` (Videography tab) shows all of them the same way.
-
+Height constraint (important): rows should NOT fill the entire viewport height. A video that takes up the whole screen leaves no visual hint that there's more content below — people may not realize they should keep scrolling. Cap each row's height (e.g. video sized to a max height around 60–70vh, or a fixed max-height in px, whichever reads better in practice) so the next row/section always peeks in at the bottom of the viewport as a scroll cue. Full-bleed width is fine and matches the reference site — full-bleed height is what needs to be avoided.
 ---
 
 ## Summary — Batch 2
@@ -282,3 +274,102 @@ row. Home page shows the first 3 as full rows (not small grid cards);
 | Art & Design — museum wall scroll | Spec'd |
 | Volleyball — corkboard | Proposed, needs your OK |
 | Videography — full-width stacked rows | Spec'd, reference confirmed |
+
+---
+
+# BATCH 3 — Per-theme background redesign
+
+Problem identified after seeing Batch 2 live: Signal, Paper, and Lens have
+different colors but share the same underlying dot-grid pattern language —
+they end up feeling like the same background recolored three times, not
+three distinct atmospheres. This batch replaces each theme's ambient
+background with a genuinely different *pattern*, not just a different
+palette. Direction confirmed below — build all three.
+
+Signal — solid color, no texture
+
+Revised: scrap the circuit-grid-with-pulses idea. On reflection, most award-recognized dark sites just use a clean solid background — the texture was adding busyness without adding much. Signal's background becomes a plain solid --bg (Void, 
+#0A0F1A), no grid, no animation, no overlay. (Note: this does step away from the Brand Guide's literal "circuit-grid texture on every branded surface" rule — worth knowing that's a deliberate deviation, but a reasonable one if the textured version genuinely didn't look right in practice. Paper and Lens below are unaffected — this change is Signal-only.)
+
+### Paper — engineer's notebook
+Replace the current breadboard dot-grid entirely. New texture: faint
+graph-paper ruling (thin grid lines, notebook-paper style) with a small
+number of sparse, hand-sketched-looking schematic doodles scattered around
+at low opacity — a gear, a resistor symbol, a circuit squiggle. Warmer and
+more personal than the old breadboard pattern; doodles should be sparse
+enough to read as texture, not clutter.
+
+### Lens — blueprint
+New texture built around an actual technical-blueprint aesthetic: thin
+line-work, faint dimension/measurement tick marks (like you'd see
+annotating distances on a real blueprint sheet), possibly a few ghost/
+outline schematic silhouettes at very low opacity. This is the theme where
+"engineer's light mode" gets to be almost literal — blueprints are
+white/light background + blue line work, which is exactly this theme's
+palette already.
+
+All three should stay subtle enough to not compete with foreground content
+— same opacity range as before (roughly 6–12%, per the Brand Guide's
+general texture guidance) unless testing shows a specific effect needs to
+be dialed differently to read correctly at that low an opacity (e.g. the
+Signal pulse might need brief moments of higher opacity to be visible at
+all, then fade back down).
+
+## Status: ready for handoff
+This spec, together with the current codebase, should be enough context for
+Antigravity to continue.
+
+---
+
+# BATCH 4 — Contact page social links
+
+Current contact page social list renders each platform as a full-width
+boxed row (icon + label), leaving a large empty/unused area next to each
+label — reads as unfinished, not intentional whitespace.
+
+**Fix:** replace that boxed list with an icon-only horizontal row —
+Instagram, YouTube, TikTok, Twitter/X icons side by side, no labels, no
+per-item background box. Reuse the existing icon assets already used in the
+footer (`_social_icons.html`) rather than adding new ones.
+
+**Add a dock-style hover effect:** icons magnify/scale up slightly on
+hover (macOS dock-style magnification), before linking out to the
+respective social profile on click. This can apply to the footer's icon row
+too for consistency, not just the contact page, since they're the same
+icon set — your call whether to unify both or leave the footer as a subtler
+static version and reserve the magnify effect for the contact page
+specifically.
+
+BATCH 5 — Home page: Identity sphere
+
+A second rotating sphere, same interaction mechanic as the Art & Design sphere (Batch 1) but different purpose: this one represents the site's sections/identity pillars, not gallery images.
+
+Content: four floating icons, one per identity pillar — matches what's currently hardcoded inside About page's identity-pillars section (The Craft → Videography, The Engineer's Journey → Engineering, Digital Art Showcase → Art & Design, The Athlete → Volleyball). Each icon represents one pillar/page.
+
+Behavior:
+
+Icons float/rotate slowly, same idle motion as the Art & Design sphere
+Hovering an icon pauses rotation and brings it to face the viewer (same interaction pattern as Batch 1's sphere)
+On hover/focus, a small card pops up showing that pillar's title + description — reuse the exact text already written for that pillar on the About page, don't write new copy
+Clicking the card (or the icon) navigates directly to that pillar's page (/work, /engineering, the Art & Design tab, /volleyball)
+
+Placement: Home page, positioned BEFORE the featured videography/work section — so the page order becomes: hero → identity sphere → featured work → (rest of home page as it currently is).
+
+Data source — recommended backend change: the four pillars' title + description text currently lives hardcoded directly inside about.html's markup. For the sphere to show the same content without copy-pasting it into a second location (which would drift out of sync the next time either gets edited), move this into a single shared Python data structure — a small list of dicts in main.py, same pattern as the existing services/socials lists — and have both about.html and the new home page sphere render from that one source. This is a minor, low-risk backend change (moving static content out of a template into a Python list, not touching the database or any route logic) — flagging it explicitly per the "not first choice but not thrown out" rule, and recommending it here since the alternative (two hardcoded copies of the same four descriptions) is a real content-drift risk going forward.
+
+BATCH 6 — Videography layout: film strip (supersedes earlier row layout)
+
+This replaces the "full-width stacked rows" videography layout from Batch 2/Batch 3 (the one modeled on the Mathis Biabiany reference site). That approach is being scrapped in favor of a film strip — don't keep both, the row layout should be fully removed, not left as a fallback.
+
+Visual reference: a vertical film strip — sprocket/perforation holes running down both edges of the strip, video frames stacked in sequence inside it, matching the classic film-reel look (attached reference image showed 3 strip variants; go with the plain/clean frame style, not the aged/ scratched or numbered-countdown variants — those were just showing the concept, not a literal aesthetic request).
+
+Behavior spec:
+
+Applies to both the Home page and the Videography (/work) page
+The strip does NOT take up the full page — constrained width (a narrow vertical column, not edge-to-edge) and the strip scrolls vertically within/alongside the page as the user scrolls, rather than each frame individually filling the viewport
+Each "frame" in the strip holds one video — reuse the existing scroll-triggered autoplay mechanic from Batch 1 (muted, plays when in view, one at a time, unmute control) inside each frame
+Project details (title, description) are placed BESIDE the strip, not overlaid on top of the frame or stacked below it — likely a two-column layout: strip on one side, a text panel that updates/highlights to match whichever frame is currently in view on the other side
+Home page: same constraint as before — first 3 videos only, teaser behavior unchanged, just reskinned into the strip
+/work: full strip, all videos
+
+Note on complexity: this is a more custom visual build than the row layout it replaces (perforated strip edges, precise frame alignment, syncing the side text panel to whichever frame is in view) — treat it as its own focused build, verify it looks right at a few different viewport widths before considering it done, since a film-strip metaphor breaks visually if it doesn't hold up on resize.

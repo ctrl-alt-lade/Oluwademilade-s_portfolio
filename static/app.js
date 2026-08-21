@@ -674,4 +674,76 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(animateIdSphere);
   }
+
+  // ─────────── BATCH 6 — FILM STRIP LAYOUT SYNCHRONIZATION ───────────
+  const filmstripLayouts = document.querySelectorAll('.filmstrip-layout');
+
+  filmstripLayouts.forEach((layout) => {
+    const frameCards = Array.from(layout.querySelectorAll('.filmstrip-frame-card'));
+    const detailItems = Array.from(layout.querySelectorAll('.filmstrip-detail-item'));
+    const timelineDots = Array.from(layout.querySelectorAll('.timeline-dot'));
+    const counterCurrent = layout.querySelector('.filmstrip-counter-current');
+
+    if (frameCards.length === 0) return;
+
+    function setActiveFrame(index) {
+      // Update frame cards
+      frameCards.forEach((card, idx) => {
+        card.classList.toggle('is-active-frame', idx === index);
+      });
+
+      // Update side detail items
+      detailItems.forEach((item) => {
+        const itemIdx = parseInt(item.dataset.frameIndex, 10);
+        item.classList.toggle('is-active', itemIdx === index);
+      });
+
+      // Update timeline dots
+      timelineDots.forEach((dot) => {
+        const dotIdx = parseInt(dot.dataset.frameTarget, 10);
+        dot.classList.toggle('is-active', dotIdx === index);
+      });
+
+      // Update counter
+      if (counterCurrent) {
+        counterCurrent.textContent = String(index + 1).padStart(2, '0');
+      }
+    }
+
+    // Scroll observer for film strip frames
+    const frameObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            const frameIdx = parseInt(entry.target.dataset.frameIndex, 10);
+            if (!isNaN(frameIdx)) {
+              setActiveFrame(frameIdx);
+            }
+          }
+        });
+      },
+      {
+        rootMargin: '-10% 0px -20% 0px',
+        threshold: [0.4, 0.7]
+      }
+    );
+
+    frameCards.forEach((card) => {
+      frameObserver.observe(card);
+    });
+
+    // Timeline dots click navigation
+    timelineDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const targetIdx = parseInt(dot.dataset.frameTarget, 10);
+        if (isNaN(targetIdx) || !frameCards[targetIdx]) return;
+
+        setActiveFrame(targetIdx);
+        frameCards[targetIdx].scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      });
+    });
+  });
 });
