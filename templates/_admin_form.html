@@ -7,7 +7,7 @@
     <label>
       Category
       <select name="category" required>
-        {% for value, label in [("videography", "Videography"), ("engineering", "Engineering"), ("volleyball", "Volleyball"), ("digital_art", "Digital Art")] %}
+        {% for value, label in [("videography", "Videography"), ("engineering", "Engineering"), ("volleyball", "Volleyball"), ("digital_art", "Digital Art"), ("design", "Design")] %}
           <option value="{{ value }}" {% if post and post.category == value %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>

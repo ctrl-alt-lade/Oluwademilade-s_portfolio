@@ -6,7 +6,7 @@ from datetime import datetime
 # any request with e.g. category="enginering" (typo) with a clear 422 error,
 # instead of silently creating a post that then never shows up anywhere
 # because no page queries for that exact string.
-Category = Literal["videography", "engineering", "volleyball", "digital_art"]
+Category = Literal["videography", "engineering", "volleyball", "digital_art", "design"]
 
 
 class PostImageBase(BaseModel):

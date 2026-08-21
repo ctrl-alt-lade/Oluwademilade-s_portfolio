@@ -63,6 +63,45 @@ contact: dict = {
     "whatsapp_url": "https://wa.me/2347045375358",
 }
 
+identity_pillars: list[dict] = [
+    {
+        "id": "craft",
+        "title": "The Craft",
+        "category": "Videography",
+        "url": "/work",
+        "description": "Behind-the-scenes editing, client work, and the quiet discipline of making things feel right.",
+        "back_text": "Editing, pacing, sound, and visual rhythm all come together in the final cut.",
+        "icon_3d": "/static/3d-icons/4.png",
+    },
+    {
+        "id": "engineering",
+        "title": "The Engineer's Journey",
+        "category": "Engineering",
+        "url": "/engineering",
+        "description": "Day-in-life reflections, lab projects, and how engineering improves creativity.",
+        "back_text": "Precision and experimentation help shape a more thoughtful creative process.",
+        "icon_3d": "/static/3d-icons/3.png",
+    },
+    {
+        "id": "art_and_design",
+        "title": "Digital Art Showcase",
+        "category": "Art & Design",
+        "url": "/art-and-design",
+        "description": "Timelapses, process work, and visual experiments that reveal the making.",
+        "back_text": "Every frame carries process, mood, and the energy of exploration.",
+        "icon_3d": "/static/3d-icons/1.png",
+    },
+    {
+        "id": "athlete",
+        "title": "The Athlete",
+        "category": "Volleyball",
+        "url": "/volleyball",
+        "description": "Volleyball, movement, and cross-pillar storytelling built from discipline and presence.",
+        "back_text": "Sport brings rhythm, timing, and a deeper sense of motion to the work.",
+        "icon_3d": "/static/3d-icons/2.png",
+    },
+]
+
 
 # --- Small helper used by several routes below --------------------------------
 def get_posts_by_category(db: Session, category: str) -> list[Post]:
@@ -80,13 +119,107 @@ def get_posts_by_category(db: Session, category: str) -> list[Post]:
     )
 
 
+# Sample fallback pool for the 3D home sphere when there are fewer than 6 real posts
+FALLBACK_SPHERE_ITEMS = [
+    {
+        "title": "Visual Identity Study",
+        "category": "design",
+        "category_label": "Design",
+        "image_url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80",
+        "description": "Minimalist graphic composition exploring typography and spatial balance.",
+    },
+    {
+        "title": "Chromatic Dimension",
+        "category": "digital_art",
+        "category_label": "Digital Art",
+        "image_url": "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=800&auto=format&fit=crop&q=80",
+        "description": "Fluid gradient study capturing motion through light and digital sculpture.",
+    },
+    {
+        "title": "Brand System Concept",
+        "category": "design",
+        "category_label": "Design",
+        "image_url": "https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=800&auto=format&fit=crop&q=80",
+        "description": "Grid-based visual identity concept for community youth creative lab.",
+    },
+    {
+        "title": "Cybernetic Kinetic Form",
+        "category": "digital_art",
+        "category_label": "Digital Art",
+        "image_url": "https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=800&auto=format&fit=crop&q=80",
+        "description": "Generative mesh modeling with mechanical tension and fluid contours.",
+    },
+    {
+        "title": "Editorial Typography",
+        "category": "design",
+        "category_label": "Design",
+        "image_url": "https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&auto=format&fit=crop&q=80",
+        "description": "Experimental editorial book layout with custom glyphs and strict margins.",
+    },
+    {
+        "title": "Spectral Bloom",
+        "category": "digital_art",
+        "category_label": "Digital Art",
+        "image_url": "https://images.unsplash.com/photo-1633167606207-d840b5070fc2?w=800&auto=format&fit=crop&q=80",
+        "description": "3D volumetric light experiment exploring refraction in dark space.",
+    },
+]
+
+MIN_SPHERE_ITEMS = 6
+
+
+def get_sphere_gallery_items(db: Session) -> list[dict]:
+    """
+    Prioritizes real Art & Design posts from the database first.
+    If there are fewer than MIN_SPHERE_ITEMS, tops up only the remaining slots
+    with placeholders. As real posts are published, they automatically displace
+    placeholders without needing redeployment.
+    """
+    real_posts = (
+        db.query(Post)
+        .filter(Post.category.in_(["digital_art", "design"]))
+        .order_by(Post.created_at.desc())
+        .all()
+    )
+
+    items = []
+    for post in real_posts:
+        thumb = post.image_url
+        if not thumb and post.youtube_id:
+            thumb = f"https://img.youtube.com/vi/{post.youtube_id}/hqdefault.jpg"
+        items.append({
+            "title": post.title,
+            "category": post.category,
+            "category_label": "Digital Art" if post.category == "digital_art" else "Design",
+            "image_url": thumb,
+            "description": post.description,
+            "is_real": True,
+        })
+
+    needed = max(0, MIN_SPHERE_ITEMS - len(items))
+    if needed > 0:
+        for fb in FALLBACK_SPHERE_ITEMS[:needed]:
+            items.append({**fb, "is_real": False})
+
+    return items
+
+
 # --- Public page routes -------------------------------------------------------
 @app.get("/", include_in_schema=False)
 def home(request: Request, db: Session = Depends(get_db)):
-    # Home only teases a few videography posts — the full grid lives on /work.
+    # Home teases videography posts and the interactive Art & Design sphere
     featured = get_posts_by_category(db, "videography")[:3]
+    sphere_items = get_sphere_gallery_items(db)
     return templates.TemplateResponse(
-        request, "home.html", {"title": "Home", "projects": featured, "socials": socials}
+        request,
+        "home.html",
+        {
+            "title": "Home",
+            "projects": featured,
+            "sphere_items": sphere_items,
+            "pillars": identity_pillars,
+            "socials": socials,
+        },
     )
 
 
@@ -129,18 +262,38 @@ def volleyball(request: Request, db: Session = Depends(get_db)):
     )
 
 
-@app.get("/digital-art", include_in_schema=False)
-def digital_art(request: Request, db: Session = Depends(get_db)):
-    posts = get_posts_by_category(db, "digital_art")
-    return templates.TemplateResponse(
-        request, "digital_art.html", {"title": "Digital Art", "posts": posts, "socials": socials}
+@app.get("/art-and-design", include_in_schema=False)
+def art_and_design(request: Request, db: Session = Depends(get_db)):
+    posts = (
+        db.query(Post)
+        .filter(Post.category.in_(["digital_art", "design"]))
+        .order_by(Post.created_at.desc())
+        .all()
     )
+    return templates.TemplateResponse(
+        request, "art_and_design.html", {"title": "Art & Design", "posts": posts, "socials": socials}
+    )
+
+
+@app.get("/digital-art", include_in_schema=False)
+def digital_art_redirect():
+    return RedirectResponse(url="/art-and-design", status_code=status.HTTP_301_MOVED_PERMANENTLY)
+
+
+brand_video_id: str = "qxmw-4n1J0c"
 
 
 @app.get("/about", include_in_schema=False)
 def about(request: Request):
     return templates.TemplateResponse(
-        request, "about.html", {"title": "About", "socials": socials}
+        request,
+        "about.html",
+        {
+            "title": "About",
+            "brand_video_id": brand_video_id,
+            "pillars": identity_pillars,
+            "socials": socials,
+        },
     )
 
 

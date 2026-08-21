@@ -11,15 +11,42 @@
     </div>
 
     {% if posts %}
-      <div class="projects-grid">
+      <div class="clipboards-stage">
         {% for post in posts %}
-          <a class="card project-card" href="/engineering/{{ post.id }}">
-            <h3>{{ post.title }}</h3>
-            <p>{{ post.description }}</p>
-            {% if post.images %}
-              <img class="post-image" src="{{ post.images[0].image_url }}" alt="{{ post.title }}" loading="lazy">
-            {% endif %}
-          </a>
+          <div class="clipboard-wrapper float-item-{{ (loop.index0 % 4) + 1 }}">
+            <a class="clipboard-card" href="/engineering/{{ post.id }}" aria-label="Open lab report: {{ post.title }}">
+              <!-- Physical Metal Clasp -->
+              <div class="clipboard-clip" aria-hidden="true">
+                <div class="clip-rivet left"></div>
+                <div class="clip-metal"></div>
+                <div class="clip-spring"></div>
+                <div class="clip-rivet right"></div>
+              </div>
+
+              <!-- Paper Sheet / Lab Report -->
+              <div class="clipboard-sheet">
+                <div class="sheet-header">
+                  <span class="sheet-doc-id">LAB-EXP // 00{{ post.id }}</span>
+                  <span class="sheet-status-tag">ACTIVE SPEC</span>
+                </div>
+
+                <h3 class="clipboard-title">{{ post.title }}</h3>
+                <p class="clipboard-desc">{{ post.description }}</p>
+
+                {% if post.images %}
+                  <div class="sheet-figure">
+                    <img class="sheet-img" src="{{ post.images[0].image_url }}" alt="{{ post.title }} schematic" loading="lazy">
+                    <span class="sheet-fig-caption">FIG 1.0 // HARDWARE BLUEPRINT</span>
+                  </div>
+                {% endif %}
+
+                <div class="sheet-footer">
+                  <span class="sheet-meta-item">STATUS // VERIFIED</span>
+                  <span class="sheet-cta">Read Report &rarr;</span>
+                </div>
+              </div>
+            </a>
+          </div>
         {% endfor %}
       </div>
     {% else %}

@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block title %}DML — Art &amp; Design{% endblock %}
+
+{% block content %}
+  <section class="work-section" data-reveal>
+    <div class="section-heading">
+      <p class="section-label">Art &amp; Design</p>
+      <h1>Art &amp; Design</h1>
+      <p>Process work, timelapses, visual experiments, and volunteer brand design.</p>
+    </div>
+
+    <div class="category-filters" role="group" aria-label="Filter works by category">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="digital_art">Digital Art</button>
+      <button type="button" class="filter-btn" data-filter="design">Design</button>
+    </div>
+
+    {% if posts %}
+      <div class="museum-wall-wrapper">
+        <div class="picture-rail" aria-hidden="true"></div>
+
+        <div class="museum-wall-track" id="art-design-grid" role="region" aria-label="Museum gallery horizontal wall">
+          {% for post in posts %}
+            <article class="museum-exhibit filterable-item" data-category="{{ post.category }}">
+              <!-- Hanging Wire -->
+              <div class="hanging-wire" aria-hidden="true"></div>
+
+              <!-- Picture Frame with Mat Border -->
+              <div class="museum-frame">
+                <div class="frame-mat">
+                  <div class="frame-artwork">
+                    {% if post.image_url %}
+                      <img class="museum-img" src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy">
+                    {% elif post.youtube_id %}
+                      <div class="video-frame video-embed-container" data-youtube-id="{{ post.youtube_id }}">
+                        <div class="video-player-slot"></div>
+                        <div class="video-thumbnail-overlay">
+                          <img src="https://img.youtube.com/vi/{{ post.youtube_id }}/hqdefault.jpg"
+                               alt="{{ post.title }} thumbnail" loading="lazy">
+                          <span class="play-overlay"><span class="play-icon"></span></span>
+                        </div>
+                        <button type="button" class="video-sound-toggle" aria-label="Unmute video" title="Toggle sound">
+                          <svg class="sound-icon icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                          </svg>
+                          <svg class="sound-icon icon-unmuted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                          </svg>
+                          <span class="sound-label">Unmute</span>
+                        </button>
+                      </div>
+                    {% else %}
+                      <div class="coming-soon">
+                        <p>Artwork in progress</p>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Curatorial Museum Placard -->
+              <div class="museum-placard">
+                <div class="placard-badge">
+                  <span class="service-tag">{{ "Digital Art" if post.category == "digital_art" else "Design" }}</span>
+                </div>
+                <h3 class="placard-title">{{ post.title }}</h3>
+                <p class="placard-desc">{{ post.description }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <div class="museum-scroll-hint">
+          <span>&larr; Scroll or drag sideways to tour the gallery &rarr;</span>
+        </div>
+      </div>
+      <p class="teaser empty-filter-message" style="display: none;">No projects found in this category.</p>
+    {% else %}
+      <p class="teaser">New pieces coming soon.</p>
+    {% endif %}
+  </section>
+{% endblock %}

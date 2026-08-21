@@ -20,17 +20,14 @@
 
     <div class="contact-socials">
       <h2>Find me elsewhere</h2>
-      <ul>
+      <div class="social-dock contact-social-dock" aria-label="Social media channels">
         {% from "_social_icons.html" import social_icon %}
         {% for social in socials %}
-          <li>
-            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-link social-link-labeled">
-              {{ social_icon(social.platform) }}
-              <span>{{ social.platform }}</span>
-            </a>
-          </li>
+          <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="dock-icon-btn" aria-label="{{ social.platform }}" title="{{ social.platform }}">
+            {{ social_icon(social.platform) }}
+          </a>
         {% endfor %}
-      </ul>
+      </div>
     </div>
   </section>
 {% endblock %}

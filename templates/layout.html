@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:wght@700;700i&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/static/styles.css?v=4">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   </head>
   <body>
     <header class="page-shell">
@@ -20,15 +21,14 @@
           <a href="{{ request.url_for('work') }}" class="{% if request.url.path == request.url_for('work').path %}active{% endif %}">Videography</a>
           <a href="{{ request.url_for('engineering') }}" class="{% if request.url.path == request.url_for('engineering').path %}active{% endif %}">Engineering</a>
           <a href="{{ request.url_for('volleyball') }}" class="{% if request.url.path == request.url_for('volleyball').path %}active{% endif %}">Volleyball</a>
-          <a href="{{ request.url_for('digital_art') }}" class="{% if request.url.path == request.url_for('digital_art').path %}active{% endif %}">Digital Art</a>
+          <a href="{{ request.url_for('art_and_design') }}" class="{% if request.url.path == request.url_for('art_and_design').path %}active{% endif %}">Art &amp; Design</a>
           <a href="{{ request.url_for('about') }}" class="{% if request.url.path == request.url_for('about').path %}active{% endif %}">About</a>
           <a href="{{ request.url_for('contact_page') }}" class="{% if request.url.path == request.url_for('contact_page').path %}active{% endif %}">Contact</a>
         </div>
         <div class="swatch-picker" aria-label="Theme picker">
           <button type="button" class="swatch" data-theme="signal" aria-label="Signal theme"></button>
-          <button type="button" class="swatch" data-theme="aurora" aria-label="Hacker theme"></button>
+          <button type="button" class="swatch" data-theme="lens" aria-label="Lens theme"></button>
           <button type="button" class="swatch" data-theme="paper" aria-label="Paper theme"></button>
-          <button type="button" class="swatch" data-theme="sunset" aria-label="Obsidian theme"></button>
         </div>
       </nav>
     </header>
@@ -52,10 +52,10 @@
         </svg>
       </div>
 
-      <div class="social-links">
+      <div class="social-links social-dock">
         {% from "_social_icons.html" import social_icon %}
         {% for social in socials %}
-          <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="{{ social.platform }}">
+          <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" class="social-link dock-icon-btn" aria-label="{{ social.platform }}" title="{{ social.platform }}">
             {{ social_icon(social.platform) }}
           </a>
         {% endfor %}
@@ -63,6 +63,13 @@
 
       <p class="copyright">© <span id="year"></span> DML</p>
     </footer>
+
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+      <div class="cursor-ring"></div>
+      <div class="cursor-ball">
+        <img src="/static/volleyball.svg" class="volleyball-img" width="30" height="30" alt="" />
+      </div>
+    </div>
 
     <script src="/static/app.js" defer></script>
   </body>
