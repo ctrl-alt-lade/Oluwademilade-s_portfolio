@@ -554,57 +554,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ─────────── IDENTITY PILLARS SPHERE INTERACTION ───────────
+  // ─────────── IDENTITY PILLARS SPHERE INTERACTION (BILLBOARDED ORBIT) ───────────
   const idSphereViewport = document.getElementById('identitySphereViewport');
   const idSphereRing = document.getElementById('identitySphereRing');
   const idNodes = Array.from(document.querySelectorAll('.identity-sphere-node'));
 
   if (idSphereViewport && idSphereRing && idNodes.length > 0) {
     const totalNodes = idNodes.length;
-    const stepDeg = 360 / totalNodes; // 90deg for 4 nodes
-    let orbitRadius = window.innerWidth < 700 ? 150 : 230;
+    const stepRad = (2 * Math.PI) / totalNodes; // 90deg (π/2) for 4 nodes
 
-    function layoutIdNodes() {
-      idNodes.forEach((node, idx) => {
-        const angle = idx * stepDeg;
-        node.dataset.angle = angle;
-        node.style.transform = `rotateY(${angle}deg) translateZ(${orbitRadius}px)`;
-      });
+    function getOrbitRadii() {
+      const w = window.innerWidth;
+      if (w < 480) {
+        return { radiusX: 130, radiusY: 18 };
+      }
+      if (w < 768) {
+        return { radiusX: 200, radiusY: 26 };
+      }
+      return { radiusX: 280, radiusY: 34 };
     }
 
-    layoutIdNodes();
+    let { radiusX, radiusY } = getOrbitRadii();
 
     window.addEventListener('resize', () => {
-      orbitRadius = window.innerWidth < 700 ? 150 : 230;
-      layoutIdNodes();
+      const radii = getOrbitRadii();
+      radiusX = radii.radiusX;
+      radiusY = radii.radiusY;
     });
 
-    let currentRotY = 0;
-    let targetRotY = 0;
-    const idleSpeed = 0.35; // deg per frame
+    let currentAngle = 0;
+    let targetAngle = 0;
+    const idleSpeed = 0.0055; // radians per frame (~0.32 deg)
     let isHoveringNode = false;
     let isDraggingSphere = false;
     let startX = 0;
-    let dragStartRotY = 0;
+    let dragStartAngle = 0;
+
+    // Normalize angle difference for shortest rotation around circle [-PI, PI]
+    function shortestAngleDiff(target, current) {
+      const twoPi = Math.PI * 2;
+      let diff = (target - current) % twoPi;
+      if (diff > Math.PI) diff -= twoPi;
+      if (diff < -Math.PI) diff += twoPi;
+      return diff;
+    }
 
     idNodes.forEach((node, idx) => {
-      const targetAngle = -(idx * stepDeg);
+      // Node idx reaches front-center (angle = 0) when currentAngle = -idx * stepRad
+      const nodeFrontAngle = -idx * stepRad;
 
-      node.addEventListener('mouseenter', () => {
+      function focusNodeFront() {
         isHoveringNode = true;
+        idNodes.forEach((n) => n.classList.remove('is-active'));
         node.classList.add('is-active');
 
-        // Normalize angle difference for shortest rotation to face front
-        let diff = (targetAngle - currentRotY) % 360;
-        if (diff > 180) diff -= 360;
-        if (diff < -180) diff += 360;
-        targetRotY = currentRotY + diff;
-      });
+        const diff = shortestAngleDiff(nodeFrontAngle, targetAngle);
+        targetAngle += diff;
+      }
 
-      node.addEventListener('mouseleave', () => {
+      function unfocusNode() {
         isHoveringNode = false;
         node.classList.remove('is-active');
-      });
+      }
+
+      node.addEventListener('mouseenter', focusNodeFront);
+      node.addEventListener('mouseleave', unfocusNode);
+      node.addEventListener('focus', focusNodeFront);
+      node.addEventListener('blur', unfocusNode);
 
       node.addEventListener('click', () => {
         const url = node.getAttribute('data-url');
@@ -629,13 +645,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target.closest('.identity-sphere-node')) return;
       isDraggingSphere = true;
       startX = e.clientX;
-      dragStartRotY = targetRotY;
+      dragStartAngle = targetAngle;
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDraggingSphere) return;
       const deltaX = e.clientX - startX;
-      targetRotY = dragStartRotY + deltaX * 0.4;
+      targetAngle = dragStartAngle + (deltaX / radiusX) * 1.1;
     });
 
     window.addEventListener('mouseup', () => {
@@ -647,32 +663,62 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.closest('.identity-sphere-node')) return;
         isDraggingSphere = true;
         startX = e.touches[0].clientX;
-        dragStartRotY = targetRotY;
+        dragStartAngle = targetAngle;
       }
     }, { passive: true });
 
     window.addEventListener('touchmove', (e) => {
       if (!isDraggingSphere || e.touches.length !== 1) return;
       const deltaX = e.touches[0].clientX - startX;
-      targetRotY = dragStartRotY + deltaX * 0.4;
+      targetAngle = dragStartAngle + (deltaX / radiusX) * 1.1;
     }, { passive: true });
 
     window.addEventListener('touchend', () => {
       isDraggingSphere = false;
     });
 
-    function animateIdSphere() {
+    function renderBillboardedOrbit() {
       if (!isHoveringNode && !isDraggingSphere) {
-        targetRotY += idleSpeed;
+        targetAngle += idleSpeed;
       }
 
-      currentRotY += (targetRotY - currentRotY) * 0.085;
-      idSphereRing.style.transform = `rotateX(-3deg) rotateY(${currentRotY}deg)`;
+      // Smooth lerp damping toward target angle
+      currentAngle += (targetAngle - currentAngle) * 0.08;
 
-      requestAnimationFrame(animateIdSphere);
+      idNodes.forEach((node, idx) => {
+        const nodeAngle = currentAngle + idx * stepRad;
+        const sinA = Math.sin(nodeAngle);
+        const cosA = Math.cos(nodeAngle);
+
+        // Orbital coordinates (X in [-radiusX, radiusX], Y in [-radiusY, radiusY])
+        const x = radiusX * sinA;
+        const y = radiusY * cosA;
+
+        // Depth proxy: cosA is +1.0 at front-center, -1.0 at back-center
+        const depth = cosA;
+        const normDepth = (depth + 1) / 2; // [0.0 at back, 1.0 at front]
+
+        // Depth-based scale: 0.64 at back -> 1.0 at front
+        const baseScale = 0.64 + 0.36 * normDepth;
+        const isActive = node.classList.contains('is-active');
+        const activeMult = isActive ? 1.14 : 1.0;
+        const finalScale = baseScale * activeMult;
+
+        // Depth-based opacity: 0.38 at back -> 1.0 at front
+        const opacity = 0.38 + 0.62 * Math.pow(normDepth, 1.15);
+
+        // Z-Index: 0..80 based on depth, with boost for active front node
+        const zIndex = Math.round(normDepth * 80) + (isActive ? 40 : 0);
+
+        node.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) scale(${finalScale.toFixed(3)})`;
+        node.style.opacity = opacity.toFixed(3);
+        node.style.zIndex = zIndex;
+      });
+
+      requestAnimationFrame(renderBillboardedOrbit);
     }
 
-    requestAnimationFrame(animateIdSphere);
+    requestAnimationFrame(renderBillboardedOrbit);
   }
 
   // ─────────── BATCH 6 — FILM STRIP LAYOUT SYNCHRONIZATION ───────────

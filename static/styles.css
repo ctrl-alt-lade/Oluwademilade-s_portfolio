@@ -2863,7 +2863,6 @@ html[data-theme="lens"] .corkboard-surface {
   width: 100%;
   max-width: 900px;
   margin: 2.5rem auto 1rem;
-  perspective: 1200px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2876,9 +2875,9 @@ html[data-theme="lens"] .corkboard-surface {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
   position: relative;
   cursor: grab;
+  overflow: visible;
 }
 
 .identity-sphere-viewport:active {
@@ -2887,10 +2886,11 @@ html[data-theme="lens"] .corkboard-surface {
 
 .identity-sphere-ring {
   position: relative;
-  width: 180px;
-  height: 180px;
-  transform-style: preserve-3d;
-  will-change: transform;
+  width: 1px;
+  height: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .identity-sphere-node {
@@ -2901,9 +2901,10 @@ html[data-theme="lens"] .corkboard-surface {
   height: 200px;
   margin-top: -100px;
   margin-left: -85px;
-  transform-style: preserve-3d;
   cursor: pointer;
   outline: none;
+  will-change: transform, opacity;
+  transform-origin: center center;
 }
 
 /* 3D Node Wrap */
